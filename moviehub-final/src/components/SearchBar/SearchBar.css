@@ -1,0 +1,41 @@
+.search-form {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin: 40px 0;
+}
+
+.search-form input {
+  width: 420px;
+  padding: 15px;
+  border: none;
+  border-radius: 10px;
+  font-size: 18px;
+  outline: none;
+}
+
+.search-form button {
+  padding: 15px 30px;
+  border: none;
+  background: #b88b4a;
+  color: white;
+  border-radius: 10px;
+  cursor: pointer;
+  font-size: 17px;
+}
+
+.search-form button:hover {
+  background: #8d6232;
+}
+
+@media (max-width: 600px) {
+  .search-form {
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .search-form input {
+    width: 100%;
+    max-width: 350px;
+  }
+}
