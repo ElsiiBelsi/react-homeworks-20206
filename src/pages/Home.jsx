@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
 import routes from "../config/appRoutes";
 import { getPopularMovies } from "../services/api";
+
 import "./Home.css";
 
 function Home() {
@@ -14,9 +16,16 @@ function Home() {
   async function loadMovies() {
     try {
       const data = await getPopularMovies();
-      const results = data.data.topMeterTitles.edges.slice(0, 4);
 
-      setMovies(results);
+      let results = [];
+
+      if (Array.isArray(data)) {
+        results = data;
+      } else {
+        results = data.data.topMeterTitles.edges;
+      }
+
+      setMovies(results.slice(0, 4));
     } catch (error) {
       console.log(error);
     }
@@ -28,9 +37,7 @@ function Home() {
         <div className="landing-text">
           <h1>MovieHub</h1>
 
-          <p>
-            Discover movies and save your favorites
-          </p>
+          <p>Discover movies and save your favorites</p>
 
           <Link to={routes.movies}>
             <button className="landing-btn">Explore Movies</button>

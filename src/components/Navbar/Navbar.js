@@ -1,11 +1,18 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
+
 import routes from "../../config/appRoutes";
+import { useAppContext } from "../../context/AppContextProvider";
+import { logoutAction } from "../../context/actionsCreators";
+import { logoutUser } from "../../services/auth";
+
 import "./Navbar.css";
 
 function Navbar() {
-  const user = JSON.parse(localStorage.getItem("user"));
   const [dark, setDark] = useState(true);
+
+  const { state, dispatch } = useAppContext();
+  const navigate = useNavigate();
 
   useEffect(() => {
     const theme = localStorage.getItem("theme");
@@ -13,13 +20,10 @@ function Navbar() {
     if (theme === "light") {
       document.body.classList.add("light-mode");
       setDark(false);
-    } else {
-      document.body.classList.remove("light-mode");
-      setDark(true);
     }
   }, []);
 
-  function changeTheme() {
+  const changeTheme = () => {
     if (dark) {
       document.body.classList.add("light-mode");
       localStorage.setItem("theme", "light");
@@ -29,12 +33,13 @@ function Navbar() {
       localStorage.setItem("theme", "dark");
       setDark(true);
     }
-  }
+  };
 
-  function logout() {
-    localStorage.removeItem("user");
-    window.location.reload();
-  }
+  const logout = () => {
+    logoutUser();
+    dispatch(logoutAction());
+    navigate(routes.signIn);
+  };
 
   return (
     <header className="navbar">
@@ -49,17 +54,12 @@ function Navbar() {
       </nav>
 
       <div className="buttons">
-        <button className="theme-icon" onClick={changeTheme}>
-          {dark ? "☀️" : "🌙"}
-        </button>
+        <button onClick={changeTheme}>{dark ? "Light" : "Dark"}</button>
 
-        {user ? (
+        {state.userIsLoggedIn ? (
           <>
-           <span>Hello, {user.name || "User"}</span>
-           
-            <button onClick={logout}>
-              Logout
-            </button>
+            <span>{state.user.name}</span>
+            <button onClick={logout}>Logout</button>
           </>
         ) : (
           <>

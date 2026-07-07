@@ -1,56 +1,104 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+
+import routes from "../config/appRoutes";
+import { registerUser } from "../services/auth";
+import { useAppContext } from "../context/AppContextProvider";
+
 import "./Auth.css";
 
-export default function SignUp({ register }) {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const SignUp = () => {
+  const [user, setUser] = useState({
+    name: "",
+    email: "",
+    password: "",
+  });
 
+  const [message, setMessage] = useState("");
+  const [success, setSuccess] = useState(false);
+
+  const { state } = useAppContext();
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  if (state.userIsLoggedIn) {
+    return <Navigate to={routes.movies} />;
+  }
+
+  const userHandler = (e) => {
+    const { name, value } = e.target;
+
+    setUser({
+      ...user,
+      [name]: value,
+    });
+  };
+
+  const submitHandler = (e) => {
     e.preventDefault();
 
-    if (!name || !email || !password) {
-      alert("Please fill all fields");
-      return;
-    }
+    const result = registerUser(user);
 
-    register(name, email, password);
-    navigate("/signin");
-  }
+    setMessage(result.message);
+    setSuccess(result.success);
+
+    if (result.success) {
+      setUser({
+        name: "",
+        email: "",
+        password: "",
+      });
+
+      setTimeout(() => {
+        navigate(routes.signIn);
+      }, 1000);
+    }
+  };
 
   return (
     <div className="auth-page">
       <div className="auth-box">
         <h2>Sign Up</h2>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={submitHandler}>
           <input
             type="text"
-            placeholder="Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
+            name="name"
+            placeholder="Enter your name"
+            value={user.name}
+            onChange={userHandler}
           />
 
           <input
             type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            name="email"
+            placeholder="Enter your email"
+            value={user.email}
+            onChange={userHandler}
           />
 
           <input
             type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            name="password"
+            placeholder="Enter your password"
+            value={user.password}
+            onChange={userHandler}
           />
+
+          {message && (
+            <p className={success ? "auth-success" : "auth-error"}>
+              {message}
+            </p>
+          )}
 
           <button type="submit">Sign Up</button>
         </form>
+
+        <p className="auth-link">
+          Already have an account? <Link to={routes.signIn}>Sign In</Link>
+        </p>
       </div>
     </div>
   );
-}
+};
+
+export default SignUp;

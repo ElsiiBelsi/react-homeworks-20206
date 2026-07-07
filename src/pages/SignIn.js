@@ -1,48 +1,83 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, Navigate, useNavigate } from "react-router-dom";
+
+import routes from "../config/appRoutes";
+import { loginUser } from "../services/auth";
+import { loginAction } from "../context/actionsCreators";
+import { useAppContext } from "../context/AppContextProvider";
+
 import "./Auth.css";
 
-export default function SignIn({ login }) {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+const SignIn = () => {
+  const [user, setUser] = useState({
+    email: "",
+    password: "",
+  });
 
+  const [message, setMessage] = useState("");
+
+  const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
 
-  function handleSubmit(e) {
+  if (state.userIsLoggedIn) {
+    return <Navigate to={routes.movies} />;
+  }
+
+  const userHandler = (e) => {
+    const { name, value } = e.target;
+
+    setUser({
+      ...user,
+      [name]: value,
+    });
+  };
+
+  const submitHandler = (e) => {
     e.preventDefault();
 
-    const success = login(email, password);
+    const result = loginUser(user);
 
-    if (success) {
-      navigate("/movies");
+    if (result.success) {
+      dispatch(loginAction(result.user));
+      navigate(routes.movies);
     } else {
-      alert("Wrong email or password");
+      setMessage(result.message);
     }
-  }
+  };
 
   return (
     <div className="auth-page">
       <div className="auth-box">
         <h2>Sign In</h2>
 
-        <form onSubmit={handleSubmit}>
+        <form onSubmit={submitHandler}>
           <input
             type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            name="email"
+            placeholder="Enter your email"
+            value={user.email}
+            onChange={userHandler}
           />
 
           <input
             type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            name="password"
+            placeholder="Enter your password"
+            value={user.password}
+            onChange={userHandler}
           />
+
+          {message && <p className="auth-error">{message}</p>}
 
           <button type="submit">Sign In</button>
         </form>
+
+        <p className="auth-link">
+          Don't have an account? <Link to={routes.signUp}>Sign Up</Link>
+        </p>
       </div>
     </div>
   );
-}
+};
+
+export default SignIn;

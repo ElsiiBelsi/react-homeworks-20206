@@ -1,39 +1,37 @@
 import { useEffect, useState } from "react";
 import MovieCard from "../components/MovieCard/MovieCard";
+import { getFavoriteMovies, removeFavoriteMovie } from "../services/auth";
+
 import "./Movies.css";
 
-function Favorites() {
+const Favorites = () => {
   const [movies, setMovies] = useState([]);
 
   useEffect(() => {
-    const favMovies = JSON.parse(localStorage.getItem("favorites")) || [];
-    setMovies(favMovies);
+    const favoriteMovies = getFavoriteMovies();
+    setMovies(favoriteMovies);
   }, []);
 
-  function removeFavorite(id) {
-    const updatedMovies = movies.filter(
-      (movie) => movie.node?.id !== id
-    );
-
-    setMovies(updatedMovies);
-    localStorage.setItem("favorites", JSON.stringify(updatedMovies));
-  }
+  const deleteMovie = (id) => {
+    const result = removeFavoriteMovie(id);
+    setMovies(result);
+  };
 
   return (
     <div className="movies-page">
       <h1>Favorites</h1>
 
       {movies.length === 0 ? (
-        <p className="not-found">No favorite movies yet</p>
+        <p className="not-found">No favorite movies</p>
       ) : (
         <div className="favorites-grid">
-          {movies.map((movie, index) => (
-            <div className="favorite-item" key={movie.node?.id || index}>
+          {movies.map((movie) => (
+            <div className="favorite-item" key={movie.node.id}>
               <MovieCard movie={movie} />
 
               <button
                 className="remove-btn"
-                onClick={() => removeFavorite(movie.node?.id)}
+                onClick={() => deleteMovie(movie.node.id)}
               >
                 Remove
               </button>
@@ -43,6 +41,6 @@ function Favorites() {
       )}
     </div>
   );
-}
+};
 
 export default Favorites;

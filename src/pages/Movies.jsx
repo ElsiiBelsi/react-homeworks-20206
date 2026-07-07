@@ -15,17 +15,16 @@ function Movies() {
     loadMovies();
   }, []);
 
-  async function loadMovies() {
-    try {
-      const data = await getPopularMovies();
-      const results = data.data.topMeterTitles.edges;
+async function loadMovies() {
+  try {
+    const results = await getPopularMovies();
 
-      setMovies(results);
-      setAllMovies(results);
-    } catch (error) {
-      console.log(error);
-    }
+    setMovies(results);
+    setAllMovies(results);
+  } catch (error) {
+    console.log(error);
   }
+}
 
   function handleSearch(movieName) {
     setSearchText(movieName);

@@ -1,7 +1,12 @@
 import AppRouter from "./router/AppRouter";
+import { AppContextProvider } from "./context/AppContextProvider";
 
 function App() {
-  return <AppRouter />;
+  return (
+    <AppContextProvider>
+      <AppRouter />
+    </AppContextProvider>
+  );
 }
 
 export default App;

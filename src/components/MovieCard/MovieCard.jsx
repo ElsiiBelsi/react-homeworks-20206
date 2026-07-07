@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { addFavoriteMovie } from "../../services/auth";
+
 import "./MovieCard.css";
 
-function MovieCard({ movie }) {
+const MovieCard = ({ movie }) => {
   const [message, setMessage] = useState("");
 
   const item = movie.node;
@@ -12,40 +14,18 @@ function MovieCard({ movie }) {
     item.image?.url ||
     "https://placehold.co/300x450?text=No+Image";
 
-  const title =
-    item.titleText?.text ||
-    item.originalTitleText?.text ||
-    item.titleNameText;
+  const title = item.titleText?.text || item.originalTitleText?.text;
+  const year = item.releaseYear?.year || "Unknown";
 
-  const year =
-    item.releaseYear?.year ||
-    "Unknown";
+  const addToFavorites = () => {
+    const result = addFavoriteMovie(item);
 
-  function addFavorite() {
-    const favorites =
-      JSON.parse(localStorage.getItem("favorites")) || [];
-
-    const exists = favorites.find(
-      (fav) => fav.node?.id === item.id
-    );
-
-    if (!exists) {
-      favorites.push({ node: item });
-
-      localStorage.setItem(
-        "favorites",
-        JSON.stringify(favorites)
-      );
-
-      setMessage("✓ Added to Favorites");
-    } else {
-      setMessage("Already in Favorites");
-    }
+    setMessage(result.message);
 
     setTimeout(() => {
       setMessage("");
-    }, 2000);
-  }
+    }, 1500);
+  };
 
   return (
     <div className="movie-card">
@@ -53,28 +33,18 @@ function MovieCard({ movie }) {
 
       <div className="movie-info">
         <h3>{title}</h3>
-
         <p>{year}</p>
 
-        <Link
-          to={`/movie/${item.id}`}
-          state={{ movie: item }}
-        >
+        <Link to={`/movie/${item.id}`} state={{ movie: item }}>
           <button>View Details</button>
         </Link>
 
-        <button onClick={addFavorite}>
-          Add to Favorites
-        </button>
+        <button onClick={addToFavorites}>Add to Favorites</button>
 
-        {message && (
-          <div className="toast">
-            {message}
-          </div>
-        )}
+        {message && <p className="toast">{message}</p>}
       </div>
     </div>
   );
-}
+};
 
 export default MovieCard;
