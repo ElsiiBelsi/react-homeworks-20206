@@ -1,84 +1,144 @@
-const USERS_KEY = "users";
-const CURRENT_USER_KEY = "currentUser";
+const BASE_URL =
+  "https://academyofdigitalindustriesbackend.onrender.com/api/v1/auth";
 
-export const getUsers = () => {
-  const users = localStorage.getItem(USERS_KEY);
+const TOKEN_KEY = "token";
+const USER_KEY = "user";
 
-  if (users) {
-    return JSON.parse(users);
+function getErrorMessage(data, fallback) {
+  return data?.message || data?.msg || data?.error || fallback;
+}
+
+function saveAuthData(data, formUser) {
+  const token =
+    data?.token ||
+    data?.accessToken ||
+    data?.data?.token ||
+    data?.data?.accessToken;
+
+  const userName = data?.userName || formUser.userName;
+  const email = data?.email || formUser.email || "";
+
+  const currentUser = {
+    userName: userName,
+    name: userName,
+    email: email,
+  };
+
+  if (token) {
+    localStorage.setItem(TOKEN_KEY, token);
   }
 
-  return [];
-};
+  localStorage.setItem(USER_KEY, JSON.stringify(currentUser));
 
-export const registerUser = (user) => {
-  const users = getUsers();
+  return {
+    user: currentUser,
+    token: token,
+  };
+}
 
-  if (!user.name || !user.email || !user.password) {
+export const registerUser = async (user) => {
+  if (!user.userName || !user.email || !user.password) {
     return {
       success: false,
       message: "Please fill all fields",
     };
   }
 
-  if (user.password.length < 6) {
+  try {
+    const response = await fetch(`${BASE_URL}/register`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userName: user.userName,
+        email: user.email,
+        password: user.password,
+      }),
+    });
+
+    const data = await response.json();
+
+    console.log("REGISTER RESPONSE:", data);
+
+    if (!response.ok || data.success === false) {
+      return {
+        success: false,
+        message: getErrorMessage(data, "Registration failed"),
+      };
+    }
+
+    const savedData = saveAuthData(data, user);
+
+    return {
+      success: true,
+      message: "Registration successful",
+      user: savedData.user,
+      token: savedData.token,
+    };
+  } catch (error) {
+    console.log(error);
+
     return {
       success: false,
-      message: "Password must be at least 6 characters",
+      message: "Something went wrong",
     };
   }
-
-  const foundUser = users.find((item) => item.email === user.email);
-
-  if (foundUser) {
-    return {
-      success: false,
-      message: "User already exists",
-    };
-  }
-
-  const newUser = {
-    id: Date.now(),
-    name: user.name,
-    email: user.email,
-    password: user.password,
-  };
-
-  users.push(newUser);
-  localStorage.setItem(USERS_KEY, JSON.stringify(users));
-
-  return {
-    success: true,
-    message: "Registration successful",
-  };
 };
 
-export const loginUser = (user) => {
-  const users = getUsers();
-
-  const foundUser = users.find(
-    (item) => item.email === user.email && item.password === user.password
-  );
-
-  if (!foundUser) {
+export const loginUser = async (user) => {
+  if (!user.userName || !user.password) {
     return {
       success: false,
-      message: "Email or password is incorrect",
+      message: "Please fill all fields",
     };
   }
 
-  localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(foundUser));
+  try {
+    const response = await fetch(`${BASE_URL}/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        userName: user.userName,
+        password: user.password,
+      }),
+    });
 
-  return {
-    success: true,
-    user: foundUser,
-  };
+    const data = await response.json();
+
+    console.log("LOGIN RESPONSE:", data);
+
+    if (!response.ok || data.success === false) {
+      return {
+        success: false,
+        message: getErrorMessage(data, "Invalid credentials"),
+      };
+    }
+
+    const savedData = saveAuthData(data, user);
+
+    return {
+      success: true,
+      user: savedData.user,
+      token: savedData.token,
+    };
+  } catch (error) {
+    console.log(error);
+
+    return {
+      success: false,
+      message: "Something went wrong",
+    };
+  }
 };
 
 export const getCurrentUser = () => {
-  const user = localStorage.getItem(CURRENT_USER_KEY);
+  const token = localStorage.getItem(TOKEN_KEY);
+  const user = localStorage.getItem(USER_KEY);
 
-  if (user) {
+  if (token && user) {
     return JSON.parse(user);
   }
 
@@ -86,7 +146,8 @@ export const getCurrentUser = () => {
 };
 
 export const logoutUser = () => {
-  localStorage.removeItem(CURRENT_USER_KEY);
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
 };
 
 export const getFavoriteMovies = () => {
@@ -96,7 +157,8 @@ export const getFavoriteMovies = () => {
     return [];
   }
 
-  const favorites = localStorage.getItem(`favorites_${user.id}`);
+  const userKey = user.userName || user.email || user.name;
+  const favorites = localStorage.getItem(`favorites_${userKey}`);
 
   if (favorites) {
     return JSON.parse(favorites);
@@ -115,6 +177,7 @@ export const addFavoriteMovie = (movie) => {
     };
   }
 
+  const userKey = user.userName || user.email || user.name;
   const favorites = getFavoriteMovies();
 
   const exists = favorites.find((item) => item.node.id === movie.id);
@@ -128,7 +191,7 @@ export const addFavoriteMovie = (movie) => {
 
   favorites.push({ node: movie });
 
-  localStorage.setItem(`favorites_${user.id}`, JSON.stringify(favorites));
+  localStorage.setItem(`favorites_${userKey}`, JSON.stringify(favorites));
 
   return {
     success: true,
@@ -143,11 +206,12 @@ export const removeFavoriteMovie = (id) => {
     return [];
   }
 
+  const userKey = user.userName || user.email || user.name;
   const favorites = getFavoriteMovies();
 
   const filteredMovies = favorites.filter((item) => item.node.id !== id);
 
-  localStorage.setItem(`favorites_${user.id}`, JSON.stringify(filteredMovies));
+  localStorage.setItem(`favorites_${userKey}`, JSON.stringify(filteredMovies));
 
   return filteredMovies;
 };

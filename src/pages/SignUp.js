@@ -3,13 +3,14 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 
 import routes from "../config/appRoutes";
 import { registerUser } from "../services/auth";
+import { loginAction } from "../context/actionsCreators";
 import { useAppContext } from "../context/AppContextProvider";
 
 import "./Auth.css";
 
 const SignUp = () => {
   const [user, setUser] = useState({
-    name: "",
+    userName: "",
     email: "",
     password: "",
   });
@@ -17,7 +18,7 @@ const SignUp = () => {
   const [message, setMessage] = useState("");
   const [success, setSuccess] = useState(false);
 
-  const { state } = useAppContext();
+  const { state, dispatch } = useAppContext();
   const navigate = useNavigate();
 
   if (state.userIsLoggedIn) {
@@ -33,24 +34,17 @@ const SignUp = () => {
     });
   };
 
-  const submitHandler = (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-    const result = registerUser(user);
+    const result = await registerUser(user);
 
     setMessage(result.message);
     setSuccess(result.success);
 
     if (result.success) {
-      setUser({
-        name: "",
-        email: "",
-        password: "",
-      });
-
-      setTimeout(() => {
-        navigate(routes.signIn);
-      }, 1000);
+      dispatch(loginAction(result.user));
+      navigate(routes.movies);
     }
   };
 
@@ -62,9 +56,9 @@ const SignUp = () => {
         <form onSubmit={submitHandler}>
           <input
             type="text"
-            name="name"
-            placeholder="Enter your name"
-            value={user.name}
+            name="userName"
+            placeholder="Enter your username"
+            value={user.userName}
             onChange={userHandler}
           />
 

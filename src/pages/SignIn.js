@@ -10,7 +10,7 @@ import "./Auth.css";
 
 const SignIn = () => {
   const [user, setUser] = useState({
-    email: "",
+    userName: "",
     password: "",
   });
 
@@ -32,10 +32,10 @@ const SignIn = () => {
     });
   };
 
-  const submitHandler = (e) => {
+  const submitHandler = async (e) => {
     e.preventDefault();
 
-    const result = loginUser(user);
+    const result = await loginUser(user);
 
     if (result.success) {
       dispatch(loginAction(result.user));
@@ -52,10 +52,10 @@ const SignIn = () => {
 
         <form onSubmit={submitHandler}>
           <input
-            type="email"
-            name="email"
-            placeholder="Enter your email"
-            value={user.email}
+            type="text"
+            name="userName"
+            placeholder="Enter your username"
+            value={user.userName}
             onChange={userHandler}
           />
 

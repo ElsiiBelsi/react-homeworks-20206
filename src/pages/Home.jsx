@@ -15,16 +15,7 @@ function Home() {
 
   async function loadMovies() {
     try {
-      const data = await getPopularMovies();
-
-      let results = [];
-
-      if (Array.isArray(data)) {
-        results = data;
-      } else {
-        results = data.data.topMeterTitles.edges;
-      }
-
+      const results = await getPopularMovies();
       setMovies(results.slice(0, 4));
     } catch (error) {
       console.log(error);
@@ -45,16 +36,28 @@ function Home() {
         </div>
 
         <div className="landing-posters">
-          {movies.map((movie) => (
-            <img
-              key={movie.node.id}
-              src={
-                movie.node.primaryImage?.url ||
-                "https://placehold.co/300x450?text=No+Image"
-              }
-              alt={movie.node.titleText?.text}
-            />
-          ))}
+          {movies.map((movie, index) => {
+            const title =
+              movie.node?.titleText?.text ||
+              movie.node?.originalTitleText?.text ||
+              "Movie";
+
+            const placeholder = `https://placehold.co/300x450/1f1f1f/d4a15a?text=${encodeURIComponent(
+              title
+            )}`;
+
+            return (
+              <img
+                key={movie.node?.id || index}
+                src={movie.node?.primaryImage?.url || placeholder}
+                alt={title}
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = placeholder;
+                }}
+              />
+            );
+          })}
         </div>
       </section>
 

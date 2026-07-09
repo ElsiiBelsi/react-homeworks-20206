@@ -9,13 +9,18 @@ const MovieCard = ({ movie }) => {
 
   const item = movie.node;
 
-  const image =
-    item.primaryImage?.url ||
-    item.image?.url ||
-    "https://placehold.co/300x450?text=No+Image";
+  const title =
+    item.titleText?.text ||
+    item.originalTitleText?.text ||
+    "Unknown title";
 
-  const title = item.titleText?.text || item.originalTitleText?.text;
   const year = item.releaseYear?.year || "Unknown";
+
+  const placeholder = `https://placehold.co/300x450/1f1f1f/d4a15a?text=${encodeURIComponent(
+    title
+  )}`;
+
+  const image = item.primaryImage?.url || placeholder;
 
   const addToFavorites = () => {
     const result = addFavoriteMovie(item);
@@ -29,7 +34,14 @@ const MovieCard = ({ movie }) => {
 
   return (
     <div className="movie-card">
-      <img src={image} alt={title} />
+      <img
+        src={image}
+        alt={title}
+        onError={(e) => {
+          e.currentTarget.onerror = null;
+          e.currentTarget.src = placeholder;
+        }}
+      />
 
       <div className="movie-info">
         <h3>{title}</h3>
